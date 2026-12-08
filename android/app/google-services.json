@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "490593678114",
+    "project_id": "ebooky-ad0f3",
+    "storage_bucket": "ebooky-ad0f3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:490593678114:android:fd7bf21a2843622055ab7b",
+        "android_client_info": {
+          "package_name": "com.example.ebook_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzs1hXqAovxh--aqExdgN5_ykwsy_5654"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
