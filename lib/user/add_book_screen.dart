@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const BookAdd());
+  runApp(const MainApp());
 }
 
-class BookAdd extends StatefulWidget {
-  const BookAdd({super.key});
+class MainApp extends StatefulWidget {
+  const MainApp({super.key});
 
   @override
-  State<BookAdd> createState() => _BookAddState();
+  State<MainApp> createState() => _MainAppState();
 }
 
-class _BookAddState extends State<BookAdd> {
+class _MainAppState extends State<MainApp> {
   static const Color primaryPurple = Color(0xFF6332C8);
   static const Color softPurpleBg = Color(0xFFEBE0FC);
   static const Color chipBg = Color(0xFFECE2FC);
@@ -29,9 +29,6 @@ class _BookAddState extends State<BookAdd> {
   final TextEditingController _pageCountController =
       TextEditingController(text: '320');
 
-  String _selectedCategory = 'Fantastik';
-  int _selectedStatusIndex = 0;
-
   final List<String> _categories = const [
     'Fantastik',
     'Roman',
@@ -39,19 +36,25 @@ class _BookAddState extends State<BookAdd> {
     'Romantik',
     'Tarih',
   ];
+  String _selectedCategory = 'Fantastik';
 
- final List<Map<String, String>> _statuses = const [
+  int _readingStatusIndex = 0; // 0: Okuyacağım, 1: Okuyorum, 2: Bitirdim
+  String _fileName = 'Kayıp Zaman.epub';
+  String _fileMeta = 'EPUB · 2,4 MB';
+  String _coverAsset = 'assets/images/kayip_zaman.png';
+
+ final List<Map<String, String>> _readingStatuses = const [
   {
     'label': 'Okuyacağım',
     'hint': 'Kitabını daha sonra okumak üzere kaydet.',
   },
   {
     'label': 'Okuyorum',
-    'hint': 'Şu an okumakta olduğun kitaplar arasında göster.',
+    'hint': 'Şu an aktif olarak okuduğun kitaplar arasına ekle.',
   },
   {
     'label': 'Bitirdim',
-    'hint': 'Tamamladığın kitaplar ve hedeflerine eklensin.',
+    'hint': 'Tamamladığın kitaplar listesine kaydet.',
   },
 ];
 
@@ -63,9 +66,31 @@ class _BookAddState extends State<BookAdd> {
     super.dispose();
   }
 
+  void _changeFile() {
+    setState(() {
+      if (_fileName == 'Kayıp Zaman.epub') {
+        _fileName = 'Mor Krallık.epub';
+        _fileMeta = 'EPUB · 1,8 MB';
+        _coverAsset = 'assets/images/mor_krallik.png';
+        _titleController.text = 'Mor Krallık';
+        _authorController.text = 'Elif Yılmaz';
+        _pageCountController.text = '276';
+        _selectedCategory = 'Roman';
+      } else {
+        _fileName = 'Kayıp Zaman.epub';
+        _fileMeta = 'EPUB · 2,4 MB';
+        _coverAsset = 'assets/images/kayip_zaman.png';
+        _titleController.text = 'Kayıp Zaman';
+        _authorController.text = 'Deniz Arslan';
+        _pageCountController.text = '320';
+        _selectedCategory = 'Fantastik';
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final currentStatus = _statuses[_selectedStatusIndex];
+    final currentStatus = _readingStatuses[_readingStatusIndex];
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -91,14 +116,15 @@ class _BookAddState extends State<BookAdd> {
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 22,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
               color: textDark,
             ),
           ),
         ),
         body: SafeArea(
+          bottom: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 2, 20, 28),
             child: Form(
               key: _formKey,
               child: Column(
@@ -108,39 +134,39 @@ class _BookAddState extends State<BookAdd> {
                     'Yeni bir hikâyeye yer aç.',
                     style: TextStyle(
                       fontFamily: 'Inter',
-                      fontSize: 14.5,
+                      fontSize: 14,
                       color: textMuted,
                     ),
                   ),
                   const SizedBox(height: 18),
 
-                  // Seçili dosya kartı
+                  // Seçilen dosya kartı
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: surfaceWhite,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(22),
                       border: Border.all(color: borderLight, width: 1),
                     ),
                     child: Row(
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(
-                            'assets/images/kayip_zaman.png',
-                            width: 82,
+                          child: SizedBox(
+                            width: 78,
                             height: 112,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              width: 82,
-                              height: 112,
-                              color: softPurpleBg,
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.menu_book_rounded,
-                                size: 32,
-                                color: primaryPurple,
+                            child: Image.asset(
+                              _coverAsset,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: softPurpleBg,
+                                alignment: Alignment.center,
+                                child: const Icon(
+                                  Icons.menu_book_rounded,
+                                  size: 32,
+                                  color: primaryPurple,
+                                ),
                               ),
                             ),
                           ),
@@ -150,31 +176,31 @@ class _BookAddState extends State<BookAdd> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Kayıp Zaman.epub',
+                              Text(
+                                _fileName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
                                   color: textDark,
                                 ),
                               ),
-                              const SizedBox(height: 3),
-                              const Text(
-                                'EPUB · 2,4 MB',
-                                style: TextStyle(
+                              const SizedBox(height: 4),
+                              Text(
+                                _fileMeta,
+                                style: const TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 12.5,
                                   color: textMuted,
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 10),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
+                                  horizontal: 12,
+                                  vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
                                   color: chipBg,
@@ -192,15 +218,13 @@ class _BookAddState extends State<BookAdd> {
                               ),
                               const SizedBox(height: 8),
                               GestureDetector(
-                                onTap: () {
-                                  // TODO: Dosya seçici aç
-                                },
+                                onTap: _changeFile,
                                 child: const Text(
                                   'Dosyayı değiştir',
                                   style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
                                     color: primaryPurple,
                                   ),
                                 ),
@@ -218,17 +242,18 @@ class _BookAddState extends State<BookAdd> {
                     'Kitap adı',
                     style: TextStyle(
                       fontFamily: 'Inter',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
                       color: textDark,
                     ),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _titleController,
+                    textInputAction: TextInputAction.next,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Kitap adı boş olamaz';
+                        return 'Lütfen kitap adını gir';
                       }
                       return null;
                     },
@@ -237,42 +262,7 @@ class _BookAddState extends State<BookAdd> {
                       fontSize: 14.5,
                       color: textDark,
                     ),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: surfaceWhite,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 15,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: borderLight,
-                          width: 1.2,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: primaryPurple,
-                          width: 1.5,
-                        ),
-                      ),
-                      errorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: Colors.redAccent,
-                          width: 1.2,
-                        ),
-                      ),
-                      focusedErrorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: Colors.redAccent,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
+                    decoration: _inputDecoration(),
                   ),
                   const SizedBox(height: 16),
 
@@ -281,17 +271,18 @@ class _BookAddState extends State<BookAdd> {
                     'Yazar',
                     style: TextStyle(
                       fontFamily: 'Inter',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
                       color: textDark,
                     ),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _authorController,
+                    textInputAction: TextInputAction.next,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Yazar adı boş olamaz';
+                        return 'Lütfen yazar adını gir';
                       }
                       return null;
                     },
@@ -300,51 +291,15 @@ class _BookAddState extends State<BookAdd> {
                       fontSize: 14.5,
                       color: textDark,
                     ),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: surfaceWhite,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 15,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: borderLight,
-                          width: 1.2,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: primaryPurple,
-                          width: 1.5,
-                        ),
-                      ),
-                      errorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: Colors.redAccent,
-                          width: 1.2,
-                        ),
-                      ),
-                      focusedErrorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: Colors.redAccent,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
+                    decoration: _inputDecoration(),
                   ),
                   const SizedBox(height: 16),
 
-                  // Kategori + Sayfa sayısı
+                  // Kategori & Sayfa sayısı yan yana
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        flex: 6,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -352,14 +307,14 @@ class _BookAddState extends State<BookAdd> {
                               'Kategori',
                               style: TextStyle(
                                 fontFamily: 'Inter',
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
                                 color: textDark,
                               ),
                             ),
                             const SizedBox(height: 8),
                             DropdownButtonFormField<String>(
-                              initialValue: _selectedCategory,
+                              value: _selectedCategory,
                               icon: const Icon(
                                 Icons.keyboard_arrow_down_rounded,
                                 color: textMuted,
@@ -369,37 +324,16 @@ class _BookAddState extends State<BookAdd> {
                                 fontSize: 14.5,
                                 color: textDark,
                               ),
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: surfaceWhite,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 14,
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  borderSide: const BorderSide(
-                                    color: borderLight,
-                                    width: 1.2,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  borderSide: const BorderSide(
-                                    color: primaryPurple,
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
-                              items: _categories.map((cat) {
+                              decoration: _inputDecoration(),
+                              items: _categories.map((category) {
                                 return DropdownMenuItem<String>(
-                                  value: cat,
-                                  child: Text(cat),
+                                  value: category,
+                                  child: Text(category),
                                 );
                               }).toList(),
-                              onChanged: (val) {
-                                if (val != null) {
-                                  setState(() => _selectedCategory = val);
+                              onChanged: (value) {
+                                if (value != null) {
+                                  setState(() => _selectedCategory = value);
                                 }
                               },
                             ),
@@ -408,7 +342,6 @@ class _BookAddState extends State<BookAdd> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        flex: 4,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -416,8 +349,8 @@ class _BookAddState extends State<BookAdd> {
                               'Sayfa sayısı',
                               style: TextStyle(
                                 fontFamily: 'Inter',
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
                                 color: textDark,
                               ),
                             ),
@@ -425,10 +358,13 @@ class _BookAddState extends State<BookAdd> {
                             TextFormField(
                               controller: _pageCountController,
                               keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
                               validator: (value) {
-                                final pages = int.tryParse(value ?? '');
-                                if (pages == null || pages <= 0) {
-                                  return 'Geçerli sayı gir';
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Sayfa gir';
+                                }
+                                if (int.tryParse(value.trim()) == null) {
+                                  return 'Sayı gir';
                                 }
                                 return null;
                               },
@@ -437,42 +373,7 @@ class _BookAddState extends State<BookAdd> {
                                 fontSize: 14.5,
                                 color: textDark,
                               ),
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: surfaceWhite,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 15,
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  borderSide: const BorderSide(
-                                    color: borderLight,
-                                    width: 1.2,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  borderSide: const BorderSide(
-                                    color: primaryPurple,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  borderSide: const BorderSide(
-                                    color: Colors.redAccent,
-                                    width: 1.2,
-                                  ),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  borderSide: const BorderSide(
-                                    color: Colors.redAccent,
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
+                              decoration: _inputDecoration(),
                             ),
                           ],
                         ),
@@ -481,13 +382,13 @@ class _BookAddState extends State<BookAdd> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Okuma durumu seçici
+                  // Okuma durumu
                   const Text(
                     'Okuma durumu',
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: textDark,
                     ),
                   ),
@@ -495,37 +396,35 @@ class _BookAddState extends State<BookAdd> {
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: chipBg,
-                      borderRadius: BorderRadius.circular(24),
+                      color: softPurpleBg.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(18),
                     ),
                     child: Row(
-                      children: List.generate(_statuses.length, (index) {
-                        final isSelected = _selectedStatusIndex == index;
+                      children: List.generate(_readingStatuses.length, (index) {
+                        final isSelected = _readingStatusIndex == index;
                         return Expanded(
                           child: GestureDetector(
                             onTap: () {
-                              setState(() => _selectedStatusIndex = index);
+                              setState(() => _readingStatusIndex = index);
                             },
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 11),
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? surfaceWhite
                                     : Colors.transparent,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                               alignment: Alignment.center,
                               child: Text(
-                                _statuses[index]['label']!,
+                                _readingStatuses[index]['label']!,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 13,
                                   fontWeight: isSelected
                                       ? FontWeight.w700
                                       : FontWeight.w500,
-                                  color: isSelected
-                                      ? primaryPurple
-                                      : textMuted,
+                                  color: isSelected ? primaryPurple : textMuted,
                                 ),
                               ),
                             ),
@@ -534,7 +433,7 @@ class _BookAddState extends State<BookAdd> {
                       }),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Text(
                     currentStatus['hint']!,
                     style: const TextStyle(
@@ -545,13 +444,13 @@ class _BookAddState extends State<BookAdd> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Yalnızca sana özel kutusu
+                  // Yalnızca sana özel bilgi kartı
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: chipBg,
-                      borderRadius: BorderRadius.circular(20),
+                      color: softPurpleBg.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(22),
                     ),
                     child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -572,7 +471,7 @@ class _BookAddState extends State<BookAdd> {
                             fontFamily: 'Inter',
                             fontSize: 13,
                             color: textMuted,
-                            height: 1.4,
+                            height: 1.45,
                           ),
                         ),
                       ],
@@ -584,50 +483,63 @@ class _BookAddState extends State<BookAdd> {
           ),
         ),
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
-            color: surfaceWhite,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x0D231F30),
-                blurRadius: 12,
-                offset: Offset(0, -3),
-              ),
-            ],
-          ),
+          color: surfaceWhite,
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           child: SafeArea(
             top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      // TODO: Kitabı kitaplığa ekle
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryPurple,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
+            child: SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                    // TODO: Kitabı kitaplığa ekle ve geri dön
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryPurple,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  child: const Text(
-                    'Kitaplığıma ekle',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                ),
+                child: const Text(
+                  'Kitaplığıma ekle',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration() {
+    return InputDecoration(
+      filled: true,
+      fillColor: surfaceWhite,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: borderLight, width: 1.2),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: primaryPurple, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: Colors.redAccent, width: 1.2),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
       ),
     );
   }
