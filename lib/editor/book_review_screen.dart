@@ -26,20 +26,20 @@ class _MainAppState extends State<MainApp> {
   String _statusBadge = 'İnceleme bekliyor';
   String? _decisionFeedback;
 
-  final List> _qualityChecks = const [
-    {
-      'label': 'Kapak ve kitap bilgileri',
-      'status': 'Uygun',
-    },
-    {
-      'label': 'Dil ve anlatım',
-      'status': 'Uygun',
-    },
-    {
-      'label': 'İçerik ilkeleri',
-      'status': 'Uygun',
-    },
-  ];
+ final List<Map<String, String>> _qualityChecks = const [
+  {
+    'label': 'Kapak ve kitap bilgileri',
+    'status': 'Uygun',
+  },
+  {
+    'label': 'Dil ve anlatım',
+    'status': 'Uygun',
+  },
+  {
+    'label': 'İçerik ilkeleri',
+    'status': 'Uygun',
+  },
+];
 
   @override
   void dispose() {

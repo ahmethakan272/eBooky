@@ -28,59 +28,65 @@ class _MainAppState extends State<MainApp> {
 
   static const int _totalQueueCount = 12;
 
-  final List> _books = const [
-    {
-      'title': 'Ay Işığı',
-      'author': 'Elif Yılmaz',
-      'badge': 'Öncelikli',
-      'isPriority': true,
-      'meta': '28 Kasım • 12 bölüm • 124 sayfa',
-      'image': 'assets/images/kayip_zaman.png',
-    },
-    {
-      'title': 'Yıldız Tozu',
-      'author': 'Mert Kaya',
-      'badge': 'Bekliyor',
-      'isPriority': false,
-      'meta': '29 Kasım • 18 bölüm • 210 sayfa',
-      'image': 'assets/images/son_gizem.png',
-    },
-    {
-      'title': 'Uzak Bahçeler',
-      'author': 'Selin Aydın',
-      'badge': 'Bekliyor',
-      'isPriority': false,
-      'meta': '30 Kasım • 9 bölüm • 96 sayfa',
-      'image': 'assets/images/mor_krallik.png',
-    },
-  ];
+  
+  final List<Map<String, dynamic>> _books = const [
+  {
+    'title': 'Ay Işığı',
+    'author': 'Elif Yılmaz',
+    'badge': 'Öncelikli',
+    'isPriority': true,
+    'meta': '28 Kasım • 12 bölüm • 124 sayfa',
+    'image': 'assets/images/kayip_zaman.png',
+  },
+  {
+    'title': 'Yıldız Tozu',
+    'author': 'Mert Kaya',
+    'badge': 'Bekliyor',
+    'isPriority': false,
+    'meta': '29 Kasım • 18 bölüm • 210 sayfa',
+    'image': 'assets/images/son_gizem.png',
+  },
+  {
+    'title': 'Uzak Bahçeler',
+    'author': 'Selin Aydın',
+    'badge': 'Bekliyor',
+    'isPriority': false,
+    'meta': '30 Kasım • 9 bölüm • 96 sayfa',
+    'image': 'assets/images/mor_krallik.png',
+  },
+];
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
+@override
+void dispose() {
+  _searchController.dispose();
+  super.dispose();
+}
 
-  int get _priorityCount =>
-      _books.where((book) => book['isPriority'] == true).length;
+int get _priorityCount =>
+    _books.where((book) => book['isPriority'] == true).length;
 
-  List> get _filteredBooks {
-    final query = _searchController.text.trim().toLowerCase();
-    final list = _books.where((book) {
-      if (_selectedFilterIndex == 1 && book['isPriority'] != true) {
-        return false;
-      }
-      if (query.isEmpty) return true;
-      final title = (book['title'] as String).toLowerCase();
-      final author = (book['author'] as String).toLowerCase();
-      return title.contains(query) || author.contains(query);
-    }).toList();
+List<Map<String, dynamic>> get _filteredBooks {
+  final query = _searchController.text.trim().toLowerCase();
 
-    if (!_oldestFirst) {
-      return list.reversed.toList();
+  final list = _books.where((book) {
+    if (_selectedFilterIndex == 1 && book['isPriority'] != true) {
+      return false;
     }
-    return list;
+
+    if (query.isEmpty) return true;
+
+    final title = (book['title'] as String).toLowerCase();
+    final author = (book['author'] as String).toLowerCase();
+
+    return title.contains(query) || author.contains(query);
+  }).toList();
+
+  if (!_oldestFirst) {
+    return list.reversed.toList();
   }
+
+  return list;
+}
 
   @override
   Widget build(BuildContext context) {

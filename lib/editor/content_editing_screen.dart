@@ -29,30 +29,30 @@ class _MainAppState extends State<MainApp> {
   bool _isPreviewMode = false;
   String _lastSavedText = 'Son kayıt: bugün 14.32';
 
-  final List> _chapters = const [
-    {
-      'chipLabel': '01 Sessiz Sokaklar',
-      'chapterBadge': 'Ay Işığı • Bölüm 1 / 12',
-      'status': 'Taslak',
-      'heading': 'Sessiz Sokaklar',
-      'editorNote': 'İkinci paragraftaki zaman geçişini netleştirin.',
-      'content':
-          'Kasabanın sokakları o gece her zamankinden daha sessizdi. Pencerelerden sızan solgun ışık, taş kaldırımların üzerine ince çizgiler düşürüyordu.\n\n'
-          'Lina, elindeki eski mektubu bir kez daha açtı. Kâğıdın kenarları yıpranmıştı ama son cümle hâlâ bütün açıklığıyla okunuyordu:\n\n'
-          '“Ay kaybolduğunda, yolunu yıldızlar gösterecek.”\n\n'
-          'Derin bir nefes aldı ve meydandaki saat kulesine doğru yürümeye başladı.',
-    },
-    {
-      'chipLabel': '02 Saat Kulesi',
-      'chapterBadge': 'Ay Işığı • Bölüm 2 / 12',
-      'status': 'Taslak',
-      'heading': 'Saat Kulesi',
-      'editorNote': 'Kuledeki atmosfer betimlemesini biraz daha sadeleştirin.',
-      'content':
-          'Saat kulesinin ağır meşe kapısı rüzgârla birlikte gıcırdadı. Basamaklar yukarı çıktıkça kasabanın ışıkları geride kalıyordu.\n\n'
-          'Lina, üst katta duran pirinç pusulanın ibresinin kuzeye değil, doğrudan kuzeydoğudaki ormana döndüğünü fark etti.',
-    },
-  ];
+  final List<Map<String, String>> _chapters = const [
+  {
+    'chipLabel': '01 Sessiz Sokaklar',
+    'chapterBadge': 'Ay Işığı • Bölüm 1 / 12',
+    'status': 'Taslak',
+    'heading': 'Sessiz Sokaklar',
+    'editorNote': 'İkinci paragraftaki zaman geçişini netleştirin.',
+    'content':
+        'Kasabanın sokakları o gece her zamankinden daha sessizdi. Pencerelerden sızan solgun ışık, taş kaldırımların üzerine ince çizgiler düşürüyordu.\n\n'
+        'Lina, elindeki eski mektubu bir kez daha açtı. Kâğıdın kenarları yıpranmıştı ama son cümle hâlâ bütün açıklığıyla okunuyordu:\n\n'
+        '“Ay kaybolduğunda, yolunu yıldızlar gösterecek.”\n\n'
+        'Derin bir nefes aldı ve meydandaki saat kulesine doğru yürümeye başladı.',
+  },
+  {
+    'chipLabel': '02 Saat Kulesi',
+    'chapterBadge': 'Ay Işığı • Bölüm 2 / 12',
+    'status': 'Taslak',
+    'heading': 'Saat Kulesi',
+    'editorNote': 'Kuledeki atmosfer betimlemesini biraz daha sadeleştirin.',
+    'content':
+        'Saat kulesinin ağır meşe kapısı rüzgârla birlikte gıcırdadı. Basamaklar yukarı çıktıkça kasabanın ışıkları geride kalıyordu.\n\n'
+        'Lina, üst katta duran pirinç pusulanın ibresinin kuzeye değil, doğrudan kuzeydoğudaki ormana döndüğünü fark etti.',
+  },
+];
 
   late final TextEditingController _contentController;
 

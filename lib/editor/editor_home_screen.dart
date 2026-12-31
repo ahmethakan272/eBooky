@@ -28,7 +28,8 @@ class _MainAppState extends State<MainApp> {
   static const String _todayBreakdown = '4 onay • 2 ret';
   static const String _priorityHint = '3 öncelikli';
 
-  final List> _recentActions = const [
+  
+  final List<Map<String, dynamic>> _recentActions = const [
     {
       'text': 'Mor Krallık onaylandı',
       'time': '14.10',
