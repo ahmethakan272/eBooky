@@ -1,30 +1,36 @@
 
+import 'package:ebooky/common/login.dart';
 import 'package:flutter/material.dart';
-import 'package:ebook_app/loginchoice.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'firebase_options.dart';
 
-void main() async {
+// Ortak sayfalar
+import 'package:ebooky/common/user_welcome_page.dart';
+
+// Reader
+import 'package:ebooky/reader/reader_home_page.dart';
+
+// Publisher
+import 'package:ebooky/publisher/author_home_page.dart';
+
+// Editor
+import 'package:ebooky/editor/editor_home_page.dart';
+
+// Admin
+import 'package:ebooky/admin/admin_home_page.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  await FirebaseFirestore.instance
-      .collection('connection_test')
-      .doc('test')
-      .set({
-    'status': 'connected',
-    'date': DateTime.now().toIso8601String(),
-  });
-
-  print('Firestore bağlantısı başarılı!');
-
   final auth = FirebaseAuth.instance;
-  print('Authentication bağlantısı hazır: ${auth.app.name}');
+
+  debugPrint('Firebase bağlantısı başarılı!');
+  debugPrint('Authentication hazır: ${auth.app.name}');
 
   runApp(const MainApp());
 }
@@ -36,7 +42,17 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: const LoginChoice(),
+      title: 'eBooky',
+
+      home: const UserWelcomePage(),
+
+      routes: {
+        '/reader': (context) => const ReaderHomePage(),
+        '/publisher': (context) => const AuthorHomePage(),
+        '/editor': (context) => const EditorHomePage(),
+        '/admin': (context) => const AdminHomePage(),
+        '/login':(context) => const LoginPage(),
+      },
     );
   }
 }
